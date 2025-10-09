@@ -1,6 +1,7 @@
 # Data files (too large for Git)
 data/
 results/
+data.zip
 
 # Python
 __pycache__/
