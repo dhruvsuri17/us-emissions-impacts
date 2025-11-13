@@ -1,57 +1,62 @@
-# Regression Analysis Script
+# Regression Analysis Workflow
 
-This script performs panel regression analysis on balancing authority data to analyze the relationship between renewable energy generation and emissions across different ISOs.
+This repository contains the code used to quantify the emissions impacts of renewable generation across U.S. balancing authorities (BAs). The analysis spans daily panel regressions, figure generation, and high-memory hourly regressions.
 
-## Overview
+## Data Access
 
-The script processes data for seven balancing authorities:
-- CAISO (CISO)
-- ERCOT (ERCO)
-- ISONE (ISNE)
-- MISO (MISO)
-- NYISO (NYIS)
-- PJM (PJM)
-- SWPP (SWPP)
+All required processed inputs (CEMS and ISO generation data) are bundled in the Zenodo deposit: [US emissions impacts - hourly regression data](https://zenodo.org/records/17306299). Download the archive and extract the `data/` folder at the repository root before running any scripts.
 
-## Requirements
+## Prerequisites
 
-Install the required packages:
+Install Python dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
+The code expects the following directory structure after unpacking the Zenodo archive:
+- `data/CEMS_processed/` — hourly stack emissions by BA
+- `data/processed/` — ISO hourly generation mix
 
-Run the script from the scripts directory:
-```bash
-cd scripts
-python regression_analysis.py
-```
+Results are written to:
+- `results/` — regression tables and summaries
+- `figures/` — publication-quality figure outputs
 
-## Output
+## Standard Analysis Run Order
 
-The script generates:
+1. **Daily regression backbone**  
+   ```bash
+   cd scripts
+   python regression_analysis.py
+   ```  
+   Generates BA-level regression outputs consumed by the figure scripts.
 
-1. **CSV Results**: Individual regression results for each balancing authority in `../results/regression/`
-2. **LaTeX Tables**: Four main tables:
-   - `main_regression.tex`: Generation, CO2 emissions, and CO2 emissions intensity
-   - `emissions_regression.tex`: CO2, SO2, and NOx emissions
-   - `intensity_regression.tex`: CO2, SO2, and NOx emissions intensity
-   - `displacement_effectiveness.tex`: Displacement effectiveness for solar and wind
+2. **Figures for the main text**  
+   Run each script in sequence while staying inside `scripts/`:
+   ```bash
+   python generate_figure1.py
+   python generate_figure2.py
+   python generate_figure3.py
+   python generate_figure4.py
+   python generate_figure5a.py
+   python generate_figure5b.py
+   ```  
+   Each script saves its artifact to `../figures/`.
 
-## Data Structure
+3. **Hourly regression for SI tables (high memory)**  
+   The hourly workflow uses multi-year CEMS microdata and typically exceeds laptop memory. Execute `python hourly_regression_analysis.py` on a VM or HPC node with at least 64 GB RAM. The script mirrors the daily regression outputs but at hourly granularity and stores the summaries in `results/`.
 
-The script expects the following data structure:
-- `../data/CEMS_processed/`: Contains CEMS data for each BA
-- `../data/processed/`: Contains generation data for each BA
+4. **Validate outputs**  
+   - Confirm regression CSVs and LaTeX tables in `results/` (e.g., `main_regression.tex`, `emissions_regression.tex`, `intensity_regression.tex`, `displacement_effectiveness.tex`, and `*_hourly_regression_results.csv`).  
+   - Confirm figures 1–5b in `figures/`.
 
-## Methodology
+## Methodological Notes
 
-The script performs panel regression with:
-- Fixed effects for facility ID, month, and year
-- Log-transformed dependent and independent variables
-- Independent variables: solar generation, wind generation, residual demand, wind ramp, solar ramp
+- Balanced panel regression with fixed effects for facility ID, month, and year.
+- Dependent variables include generation, CO₂/SO₂/NOₓ mass, and emissions intensity.  
+- Core regressors: solar generation, wind generation, residual demand, wind ramp, and solar ramp, with all logs taken after shifting by one where needed.
+
+Refer to the scripts in `scripts/` for implementation details and any optional flags or sampling logic.
 
 ## Author
 
-Dhruv Suri 
+Dhruv Suri

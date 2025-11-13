@@ -89,21 +89,21 @@ def preprocess_hourly_data(cems_df, gen_df):
     
     # Ensure Facility ID is 1-dimensional and handle any pandas version issues
     if cems_df['Facility ID'].ndim > 1:
-        print("⚠️  Facility ID is multi-dimensional, flattening...")
+        print("Warning: Facility ID is multi-dimensional, flattening...")
         cems_df['Facility ID'] = cems_df['Facility ID'].iloc[:, 0] if cems_df['Facility ID'].ndim == 2 else cems_df['Facility ID'].iloc[0]
     
     # Additional safety: ensure Facility ID is a simple Series
     if not isinstance(cems_df['Facility ID'], pd.Series):
-        print("⚠️  Facility ID is not a Series, converting...")
+        print("Warning: Facility ID is not a Series, converting...")
         cems_df['Facility ID'] = pd.Series(cems_df['Facility ID'].values.flatten())
     
     # Final check: ensure it's 1D
     if cems_df['Facility ID'].ndim != 1:
-        print("❌ Facility ID still not 1D after conversion, using first column")
+        print("Issue: Facility ID still not 1D after conversion, using first column")
         cems_df['Facility ID'] = cems_df['Facility ID'].iloc[:, 0] if cems_df['Facility ID'].ndim == 2 else cems_df['Facility ID'].iloc[0]
     
     # Nuclear option: completely reconstruct the Facility ID column
-    print("🔧 Reconstructing Facility ID column to ensure compatibility...")
+    print("Reconstructing Facility ID column to ensure compatibility...")
     facility_values = cems_df['Facility ID'].values
     if hasattr(facility_values, 'flatten'):
         facility_values = facility_values.flatten()
@@ -112,7 +112,7 @@ def preprocess_hourly_data(cems_df, gen_df):
     cems_df = cems_df.drop(columns=['Facility ID'])
     cems_df['Facility ID'] = pd.Series(facility_values, index=cems_df.index)
     
-    print(f"✅ Facility ID reconstructed. New type: {type(cems_df['Facility ID'])}, shape: {cems_df['Facility ID'].shape}, ndim: {cems_df['Facility ID'].ndim}")
+    print(f"Success: Facility ID reconstructed. New type: {type(cems_df['Facility ID'])}, shape: {cems_df['Facility ID'].shape}, ndim: {cems_df['Facility ID'].ndim}")
     
     # Select only numeric columns for summing (exclude datetime and string columns)
     numeric_columns = cems_df.select_dtypes(include=[np.number]).columns.tolist()
@@ -401,7 +401,7 @@ def run_analysis_for_year(year=2022):
             
             # Check if data is too large and apply memory optimization
             if len(cems_df) > 1000000:  # If more than 1M rows
-                print(f"⚠️  Large dataset detected ({len(cems_df):,} rows)")
+                print(f"Warning: Large dataset detected ({len(cems_df):,} rows)")
                 print(f"   Using memory optimization for {ba}")
                 # Sample 10% for very large datasets
                 cems_df = cems_df.sample(frac=0.1, random_state=42)
