@@ -17,14 +17,14 @@ import os
 def load_egrid_data(year):
     """Load eGRID data for specified year"""
     if year == 2010:
-        file_path = 'data/egrid/eGRID2010_Data.xls'
+        file_path = '../data/egrid/eGRID2010_Data.xls'
         sheet_name = 'PLNT10'
         skiprows = 4  # Skip the first 4 rows to get to the actual data
         # Column mappings for 2010 data - use the short column names
         cols = ['ORISPL', 'ISORTO', 'PLCO2AN', 'PLNGENAN', 'PLCO2RTA', 'NAMEPCAP', 'PLFUELCT',
                 'PLNOXAN', 'PLNOXRTA', 'PLSO2AN', 'PLSO2RTA']
     else:  # 2022
-        file_path = 'data/egrid/egrid2022_data.xlsx'
+        file_path = '../data/egrid/egrid2022_data.xlsx'
         sheet_name = 'PLNT22'
         skiprows = 1
         # Column mappings for 2022 data
